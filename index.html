@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Veteran Jobs — Demo</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#041028; --muted:#9fb0c9; --accent1:#7c3aed; --accent2:#06b6d4; --card: rgba(255,255,255,0.03);
+      --glass: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Inter",system-ui,Segoe UI,Arial;color:#e6eef8;
+      background:
+        radial-gradient(900px 500px at 10% 10%, rgba(124,58,237,0.08), transparent 8%),
+        radial-gradient(700px 320px at 95% 88%, rgba(6,182,212,0.05), transparent 8%),
+        linear-gradient(180deg,#011027 0%, #041028 100%);
+      -webkit-font-smoothing:antialiased; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    }
+
+    /* container */
+    .container{width:1100px; max-width:96%; margin:28px auto; perspective:1200px}
+    /* top nav area */
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    .logo{width:68px;height:68px;border-radius:14px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:22px;box-shadow:0 20px 80px rgba(124,58,237,0.06)}
+    .title{flex:1}
+    .title h1{margin:0;font-size:24px}
+    .title p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .designer{color:var(--muted); font-size:13px}
+
+    /* card with 3 slides */
+    .card{
+      border-radius:18px;padding:0;border:1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 20px 80px rgba(3,8,20,0.8); overflow:hidden; position:relative;
+      transform-style:preserve-3d; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      min-height:520px;
+    }
+
+    /* decorative floating 3D-ish object */
+    .float-shape{
+      position:absolute; right: -60px; top:-40px; width:220px; height:220px; border-radius:24px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.22), rgba(6,182,212,0.14));
+      filter: blur(14px); transform: rotateY(20deg) rotateX(8deg);
+      animation: floaty 8s ease-in-out infinite;
+    }
+    @keyframes floaty{ 0%{ transform: translateY(0) rotate(0deg) } 50%{ transform: translateY(14px) rotate(6deg)} 100%{ transform: translateY(0) rotate(0deg)} }
+
+    /* slides container */
+    .slides{display:flex; width:300%; transition: transform 700ms cubic-bezier(.2,.9,.25,1); height:100%}
+    .slide{width:33.3333%; padding:28px}
+
+    /* slide inner layout */
+    .slide-inner{height:100%;display:flex;flex-direction:column;gap:18px}
+    .center-col{display:flex;gap:18px;align-items:stretch}
+
+    /* WELCOME */
+    .welcome-hero{display:flex;align-items:center;gap:22px}
+    .welcome-left{flex:1}
+    .welcome-right{width:420px; min-width:280px}
+    .hero-title{font-size:40px; line-height:1; margin:0; font-weight:800; letter-spacing:-0.6px; background:linear-gradient(90deg,#fff, #d5f3ff); -webkit-background-clip:text; background-clip:text; color:transparent}
+    .hero-sub{margin-top:8px;color:var(--muted);font-size:16px; max-width:70%}
+
+    /* upload card */
+    .upload-card{background:var(--card); padding:18px; border-radius:12px; border:1px solid rgba(255,255,255,0.03)}
+    .upload-box{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:transparent;border:1px dashed rgba(255,255,255,0.03)}
+    .text{flex:1;color:var(--muted)}
+    .btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.04);color:#dfefff}
+    .small{font-size:13px;color:var(--muted)}
+    .muted{color:var(--muted)}
+    .profile-block{background:rgba(255,255,255,0.01);padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+    pre{white-space:pre-wrap;color:#eaf6ff;background:transparent;border:none;padding:0;margin:0;font-size:13px}
+
+    /* matches */
+    .matches-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+    .job-card{display:flex;justify-content:space-between;align-items:flex-start;padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02)}
+    .job-left .title{font-weight:700;color:#eaf6ff}
+    .job-left .company{color:var(--muted);font-size:13px;margin-top:6px}
+    .job-right{text-align:right;min-width:110px}
+    .badge{display:inline-block;padding:6px 8px;border-radius:999px;font-weight:700;font-size:13px;background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));color:var(--accent2)}
+
+    /* progress */
+    .progress{height:8px;background:rgba(255,255,255,0.03);border-radius:6px;overflow:hidden}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent1),var(--accent2));width:0%;transition:width 900ms ease}
+
+    /* footer */
+    footer{padding:14px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* buttons area (upload slide) */
+    .controls{display:flex;gap:10px;align-items:center}
+
+    /* responsive */
+    @media (max-width:920px){
+      .container{padding:18px}
+      .welcome-hero{flex-direction:column}
+      .welcome-right{width:100%}
+      .slide{padding:18px}
+      .hero-title{font-size:28px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header style="display:flex;align-items:center;gap:16px;margin-bottom:10px">
+      <div class="logo">VJ</div>
+      <div class="title">
+        <h1 style="margin:0">Veteran Jobs</h1>
+        <p style="margin:6px 0 0;color:var(--muted);font-size:13px">AI-powered job matcher for ex-servicemen — demo</p>
+      </div>
+      <div style="margin-left:auto" class="designer"></div>
+    </header>
+
+    <div class="card">
+      <div class="float-shape" aria-hidden="true"></div>
+
+      <div id="slides" class="slides">
+        <!-- SLIDE 1: LARGE WELCOME -->
+        <section class="slide">
+          <div class="slide-inner">
+            <div class="welcome-hero">
+              <div class="welcome-left">
+                <div style="height:12px"></div>
+                <div class="hero-title">Welcome to Veteran Jobs</div>
+                <div class="hero-sub">An AI-first portal that helps ex-servicemen discover civilian employment by extracting skills, qualifications and service details directly from resumes. Fast, intuitive and designed to help veterans transition with dignity.</div>
+
+                <div style="margin-top:20px" class="upload-card">
+                  <div style="flex:1">
+                    <div style="font-weight:700;font-size:16px">About this portal</div>
+                    <div class="small muted" style="margin-top:6px">Upload a resume (txt or selectable PDF). The portal extracts skills, experience and military role and matches you to live job listings and recommended courses. This is a demo—data is static but representative.</div>
+                  </div>
+                </div>
+
+                <div style="margin-top:18px; display:flex; gap:10px; align-items:center">
+                  <button id="goToUploadBtn" class="btn">Get started — Upload Resume</button>
+                  <button id="learnMore" class="btn secondary">How it works</button>
+                </div>
+
+                <div style="margin-top:28px;color:var(--muted)"></div>
+              </div>
+
+              <div class="welcome-right">
+                <div style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px; padding:18px; border:1px solid rgba(255,255,255,0.02)">
+                  <div style="font-weight:700">Quick stats</div>
+                  <div style="font-size:40px;font-weight:800;margin-top:8px" id="totalJobs">0</div>
+                  <div class="muted small" style="margin-top:6px">Jobs in dataset</div>
+                  <div style="margin-top:12px" class="progress"><i id="progBar"></i></div>
+                </div>
+
+                <div style="margin-top:12px;background:var(--card);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)">
+                  <div style="font-weight:700">Note</div>
+                  <div class="small muted" style="margin-top:8px">For best extraction use plain text or PDF with selectable text. Scanned PDFs need OCR which is not included in this demo.</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:auto"></div>
+          </div>
+        </section>
+
+        <!-- SLIDE 2: UPLOAD -->
+        <section class="slide">
+          <div class="slide-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <h2 style="margin:0">Upload your resume</h2>
+                <div class="small muted" style="margin-top:6px">Supported: .txt, .pdf (selectable text). Use plain text for best results.</div>
+              </div>
+
+              <div style="display:flex;gap:10px">
+                <button id="homeBtn" class="btn secondary">Home</button>
+              </div>
+            </div>
+
+            <div class="upload-card" style="display:flex;gap:16px;align-items:center;justify-content:space-between">
+              <div style="flex:1">
+                <div style="font-weight:700">Upload your resume</div>
+                <div class="text small muted" style="margin-top:6px">Click choose file or drag & drop into the area. The AI extracts skills, years of experience, qualification and military role automatically.</div>
+
+                <div style="margin-top:12px" id="uploadBox">
+                  <div class="upload-box">
+                    <div class="text">
+                      <div style="font-weight:700">Choose File or drop here</div>
+                      <div class="small muted">Supported: .txt, .pdf (selectable text)</div>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <input id="fileInput" type="file" accept=".txt,.pdf" style="display:none">
+                      <button id="chooseBtn" class="btn">Choose File</button>
+                      <button id="analyzeBtn" class="btn secondary">Analyze</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="margin-top:12px">
+                  <div class="progress"><i id="progBar2" style="width:0%"></i></div>
+                  <div style="margin-top:10px"><span id="statusText" class="muted small">Ready</span></div>
+                </div>
+
+              </div>
+
+              <div style="width:360px;min-width:260px">
+                <div class="profile-block">
+                  <div style="font-weight:700">Preview</div>
+                  <div class="small muted" style="margin-top:8px">Parsed profile will appear on the results page after analysis.</div>
+                  <div style="height:12px"></div>
+                  <div class="small muted">Quick tips:</div>
+                  <ul class="small muted">
+                    <li>Prefer plain text or selectable PDF for better extraction.</li>
+                    <li>If role or qualification missing, use the edit box on results.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:auto" class="muted small"></div>
+          </div>
+        </section>
+
+        <!-- SLIDE 3: RESULTS -->
+        <section class="slide">
+          <div class="slide-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <h2 style="margin:0">Matches & Profile</h2>
+                <div class="small muted" id="matchSummary">Parsed profile & matches will appear here.</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button id="backBtn" class="btn secondary">Go back home</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:14px;flex-wrap:wrap">
+              <div style="flex:1;min-width:320px" class="profile-block">
+                <div style="font-weight:700">Parsed Profile</div>
+                <pre id="profilePre">No profile yet.</pre>
+              </div>
+
+              <div style="width:420px;min-width:250px" class="profile-block">
+                <div style="font-weight:700" id="matchesCount">Matches</div>
+                <div id="matchesList" class="matches-list">
+                  <div class="muted">No matches yet</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:auto" class="muted small">Thank You. Hope we helped you :)</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer>© Veteran Jobs — Demo • Developed by Rishmitha</footer>
+  </div>
+
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.9.179/pdf.min.js"></script>
+  <script>
+    window.pdfjsLib = window['pdfjs-dist/build/pdf'];
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.9.179/pdf.worker.min.js";
+  </script>
+
+  <!-- Existing JS logic (unchanged parsing + matching) -->
+  <script>
+  /* ----- keep constants and dataset as before ----- */
+  const JOBS = [
+    {"JobID":"JOB001","job_title":"Security Officer","company":"Bharat Electronics Ltd","location_city":"Bengaluru","location_state":"Karnataka","required_skills":["security","surveillance","patrolling","team management"],"Qualification":"12th/Diploma","ApplicationLink":"https://www.naukri.com/security-officer-jobs-in-bangalore","ExperienceRequired":1},
+    {"JobID":"JOB002","job_title":"Logistics Supervisor","company":"Adani Ports","location_city":"Chennai","location_state":"Tamil Nadu","required_skills":["logistics","inventory management","fleet management"],"Qualification":"Graduate/Diploma","ApplicationLink":"https://www.naukri.com/logistics-supervisor-jobs","ExperienceRequired":2},
+    {"JobID":"JOB003","job_title":"Electrical Technician","company":"Reliance Industries","location_city":"Mumbai","location_state":"Maharashtra","required_skills":["electrical maintenance","troubleshooting","safety compliance"],"Qualification":"ITI/Diploma","ApplicationLink":"https://www.naukri.com/electrical-technician-jobs","ExperienceRequired":3},
+    {"JobID":"JOB004","job_title":"Warehouse Manager","company":"Amazon India","location_city":"Hyderabad","location_state":"Telangana","required_skills":["warehouse management","inventory","team leadership"],"Qualification":"Graduate","ApplicationLink":"https://www.naukri.com/warehouse-manager-jobs","ExperienceRequired":4},
+    {"JobID":"JOB005","job_title":"Transport Driver","company":"Indian Railways","location_city":"Secunderabad","location_state":"Telangana","required_skills":["driving","vehicle maintenance","attendant"],"Qualification":"10th/12th","ApplicationLink":"https://www.indianrailways.gov.in/","ExperienceRequired":0},
+    {"JobID":"JOB006","job_title":"Maintenance Technician","company":"BHEL","location_city":"Bhopal","location_state":"Madhya Pradesh","required_skills":["maintenance","electrical","troubleshooting"],"Qualification":"ITI/Diploma","ApplicationLink":"https://www.bhel.com/","ExperienceRequired":2},
+    {"JobID":"JOB007","job_title":"Security Supervisor","company":"Tata Steel","location_city":"Jamshedpur","location_state":"Jharkhand","required_skills":["security","team leadership","patrolling"],"Qualification":"12th/Diploma","ApplicationLink":"https://www.tatasteel.com/","ExperienceRequired":3},
+    {"JobID":"JOB008","job_title":"Inventory Executive","company":"Flipkart","location_city":"Bengaluru","location_state":"Karnataka","required_skills":["inventory","ms excel","stock control"],"Qualification":"Graduate","ApplicationLink":"https://www.flipkartcareers.com/","ExperienceRequired":1}
+  ];
+
+  const SKILL_KEYWORDS = ["security","surveillance","logistics","inventory","vehicle maintenance","driving","electrician","electrical","maintenance","team management","leadership","troubleshooting","safety","warehouse","fleet","training","communication","supervision","ms excel"];
+  const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+  const PHONE_RE = /(\+91[-\s]?)?[6-9]\d{9}/g;
+  const YEAR_RE = /(19|20)\d{2}/g;
+
+  /* UI elements (same IDs as before) */
+  const slides = document.getElementById("slides");
+  const chooseBtn = document.getElementById("chooseBtn");
+  const analyzeBtn = document.getElementById("analyzeBtn");
+  const backBtn = document.getElementById("backBtn");
+  const fileInput = document.getElementById("fileInput");
+  const progBar = document.getElementById("progBar");
+  const totalJobsEl = document.getElementById("totalJobs");
+  const statusText = document.getElementById("statusText");
+  const profilePre = document.getElementById("profilePre");
+  const matchesList = document.getElementById("matchesList");
+  const matchSummary = document.getElementById("matchSummary");
+  const matchesCount = document.getElementById("matchesCount");
+  const progBar2 = document.getElementById("progBar2");
+
+  totalJobsEl.textContent = JOBS.length;
+
+  /* small helpers for new 3-slide layout */
+  function goToSlide(idx){
+    // idx: 0,1,2
+    const percent = -(idx * 33.333333);
+    slides.style.transform = `translateX(${percent}%)`;
+  }
+  function goHome(){ goToSlide(0); resetUI(); }
+  function goToUpload(){ goToSlide(1); }
+  function goToResults(){ goToSlide(2); }
+
+  /* progress + status helpers */
+  function setProgress(el, pct){
+    if(!el) return;
+    el.style.width = Math.min(100, Math.max(0, pct)) + "%";
+  }
+  function setStatus(msg){ if(statusText) statusText.textContent = msg; }
+  function enableUI(enable){
+    chooseBtn.disabled = !enable;
+    analyzeBtn.disabled = !enable;
+    if(!enable) analyzeBtn.classList.add("disabled");
+    else analyzeBtn.classList.remove("disabled");
+  }
+
+  /* wire simple nav buttons */
+  document.getElementById("goToUploadBtn").addEventListener("click", ()=> goToUpload());
+  document.getElementById("homeBtn").addEventListener("click", ()=> goHome());
+  document.getElementById("learnMore").addEventListener("click", ()=> alert("This demo extracts skills, experience and role and matches to a static job dataset. Use plain text for best extraction."));
+  backBtn.addEventListener("click", ()=> goHome());
+
+  /* file input and choose button */
+  chooseBtn.addEventListener("click", ()=> fileInput.click());
+
+  /* read PDF via pdf.js or plain text */
+  async function extractTextFromPdf(file){
+    if(!window.pdfjsLib) throw new Error("PDF.js not available");
+    const arr = new Uint8Array(await file.arrayBuffer());
+    const pdf = await pdfjsLib.getDocument({data: arr}).promise;
+    let text = "";
+    for(let i=1;i<=pdf.numPages;i++){
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      const strings = content.items.map(it => it.str);
+      text += strings.join(" ") + "\n";
+    }
+    return text;
+  }
+  async function readFileAsText(file){
+    const ext = (file.name.split(".").pop()||"").toLowerCase();
+    if(ext === "pdf") return await extractTextFromPdf(file);
+    return await file.text();
+  }
+
+  /* parsing helpers (same as previous) */
+  function extractSkills(text){
+    const low = text.toLowerCase();
+    const found = new Set();
+    for(const k of SKILL_KEYWORDS) if(low.includes(k)) found.add(k);
+    const lines = text.split(/\n|\r/);
+    for(const line of lines){
+      if(/skill/i.test(line) || /expertise/i.test(line) || /competenc/i.test(line)){
+        const parts = line.split(/[:,\-]| and |;|,/i);
+        for(const p of parts){
+          const q = p.trim().toLowerCase();
+          if(q.length>2){
+            for(const kw of SKILL_KEYWORDS) if(q.includes(kw)) found.add(kw);
+          }
+        }
+      }
+    }
+    return Array.from(found);
+  }
+  function extractYearsOfService(text){
+    const m = text.match(/(19|20)\d{2}\s*[-–]\s*(19|20)\d{2}/);
+    if(m){
+      const parts = m[0].match(/(19|20)\d{2}/g).map(Number);
+      if(parts.length>=2) return Math.max(0, parts[1] - parts[0]);
+    }
+    const years = text.match(YEAR_RE) || [];
+    if(years.length>=2){
+      const nums = years.map(y=>parseInt(y));
+      const start = Math.min(...nums), end = Math.max(...nums);
+      return Math.max(0, end - start);
+    }
+    const m2 = text.match(/(\d+)\s+years?/i);
+    if(m2) return parseInt(m2[1]);
+    return null;
+  }
+  function extractName(text){
+    const lines = text.split(/\n|\r/).map(s=>s.trim()).filter(Boolean);
+    for(const ln of lines.slice(0,8)){
+      const mt = ln.match(/name[:\-\s]+([A-Za-z .]+)/i);
+      if(mt) return mt[1].trim();
+    }
+    for(const ln of lines.slice(0,6)){
+      const words = ln.split(/\s+/);
+      if(words.length>=2 && words[0][0] === words[0][0]?.toUpperCase() && words[1][0] === words[1][0]?.toUpperCase()){
+        if(words[0].length>1 && words[1].length>1) return (words[0] + " " + words[1]).trim();
+      }
+    }
+    return null;
+  }
+
+  /* qualification + military role extraction (same improved ones) */
+  function extractQualification(text) {
+    if (!text || typeof text !== "string") return null;
+    const low = text;
+    const sectionRegex = /(education|qualificat(?:ion|ions)|academic|educational qualifications|education details)[:\s]*\n?([\s\S]{0,240})/i;
+    const secMatch = low.match(sectionRegex);
+    if (secMatch && secMatch[2]) {
+      const snippet = secMatch[2].split(/\n/).map(s=>s.trim()).filter(Boolean).slice(0,4).join(" | ");
+      const deg = findDegreeInText(snippet);
+      if (deg) return deg;
+      return snippet.split("|")[0].trim() || null;
+    }
+    const deg = findDegreeInText(low);
+    if (deg) return deg;
+    const generic = low.match(/(?:graduation|qualification|degree|education)[:\-\s]{0,10}([A-Za-z0-9\.\s,&()\/+-]{2,80})/i);
+    if (generic && generic[1]) return generic[1].trim();
+    return null;
+  }
+  function findDegreeInText(txt) {
+    if (!txt) return null;
+    const degreePatterns = [
+      /\b(B\.?E\.?|BE|BTech|B\.?Tech|Bachelor[^,\n]{0,40})\b/i,
+      /\b(M\.?E\.?|ME|MTech|M\.?Tech|Master[^,\n]{0,40})\b/i,
+      /\b(BSc|MSc|BA|MA)\b/i,
+      /\b(Diploma[^,\n]{0,40})\b/i,
+      /\b(ITI|Industrial Training Institute)\b/i,
+      /\b(10th|12th|HSC|SSC|High School|Secondary School)\b/i,
+      /\b(Graduate|Postgraduate)\b/i,
+      /\b(Ph\.?D|PhD)\b/i,
+      /\b(MBA|PGDM)\b/i
+    ];
+    for (const pat of degreePatterns) {
+      const m = txt.match(pat);
+      if (m) {
+        const idx = m.index || 0;
+        const start = Math.max(0, idx - 25);
+        const snippet = txt.substring(start, Math.min(txt.length, idx + 80)).replace(/\s+/g, " ");
+        return snippet.trim();
+      }
+    }
+    return null;
+  }
+
+  function extractMilitaryRole(text) {
+    if (!text || typeof text !== "string") return null;
+    const txt = text.replace(/\r/g, "\n");
+    const low = txt.toLowerCase();
+    const rankKeywords = ["captain","major","lieutenant","colonel","brigadier","lt","sepoy","havaldar","naik","sergeant","corporal","subedar","subedar major","petty officer","warrant officer","company commander","platoon commander","squadron leader","flight lieutenant"];
+    const roleKeywords = ["infantry","signals","medical","medic","driver","mechanic","engineer","logistics","transport","stores","armour","artillery","communication","maintenance","security","training","instructor","pilot","aircraft","naval","marine","intelligence","chef","cook"];
+    const SKILL_AVOID = ["maintenance","logistics","inventory","security","surveillance","driving","troubleshooting","safety","warehouse","fleet","ms excel","communication","team management"];
+    const clean = (s) => s.replace(/\s+/g, " ").trim().replace(/^[\-\:\–\—\•\*]+/, "").trim();
+    const expHeadingRegex = /(experience|work experience|professional experience|employment history|career history)[:\s]*\n?/i;
+    const expMatch = txt.match(expHeadingRegex);
+    let expBlock = null;
+    if (expMatch) {
+      const startIdx = expMatch.index + expMatch[0].length;
+      const tail = txt.substring(startIdx, startIdx + 3000);
+      expBlock = tail.split(/\n/).map(s=>s.trim()).filter(Boolean).slice(0, 18);
+    } else {
+      expBlock = txt.split(/\n/).map(s=>s.trim()).filter(Boolean).slice(0, 60);
+    }
+    for (const line of expBlock) {
+      const m = line.match(/(?:designation|role|position|post|title)[:\-\s]+\s*(.+)/i);
+      if (m && m[1]) {
+        const cand = clean(m[1]);
+        if (!SKILL_AVOID.some(k => cand.toLowerCase().includes(k))) return cand;
+      }
+    }
+    for (const line of expBlock) {
+      const m = line.match(/(?:served\s+as|worked\s+as|functioned\s+as|appointed\s+as|as\s+a|as\s+an)\s*[:\-\s]?\s*([A-Za-z0-9 \-\(\),]{2,80})/i);
+      if (m && m[1]) {
+        const cand = clean(m[1]);
+        if (!SKILL_AVOID.some(k => cand.toLowerCase().includes(k))) return cand;
+      }
+    }
+    const combined = [...rankKeywords, ...roleKeywords].map(k => k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+    const re = new RegExp("\\b(" + combined.join("|") + ")\\b","i");
+    for (const line of expBlock) {
+      if (re.test(line)) {
+        const cand = clean(line);
+        const parts = cand.split(/[;,•\-]/).map(p => p.trim()).filter(Boolean);
+        const mostlySkills = parts.every(p => SKILL_AVOID.some(k => p.toLowerCase().includes(k)) || p.length<4);
+        if (!mostlySkills) {
+          for (const p of parts) {
+            if (re.test(p) && p.length>2 && !SKILL_AVOID.some(k => p.toLowerCase().includes(k))) return p.trim();
+          }
+          return cand;
+        }
+      }
+    }
+    const unitMatch = txt.match(/\b(?:regiment|corps|unit|wing|squadron)[:\-\s]{0,8}([A-Za-z0-9 \-&,()]{2,80})/i);
+    if (unitMatch && unitMatch[1]) return clean(unitMatch[1]);
+    return null;
+  }
+
+  /* matching and render helpers (same as before) */
+  function computeMatchScores(profile){
+    const profSkills = (profile.skills || []).map(s => s.toLowerCase());
+    return JOBS.map(job=>{
+      const jobSkills = (job.required_skills || []).map(s => s.toLowerCase());
+      const overlap = profSkills.filter(s => jobSkills.includes(s));
+      const skillScore = jobSkills.length ? (overlap.length / jobSkills.length) : 0;
+      let locationScore = 0;
+      if(profile.region && job.location_city){
+        if(job.location_city.toLowerCase().includes(profile.region.toLowerCase()) || profile.region.toLowerCase().includes(job.location_city.toLowerCase())) locationScore = 1;
+      }
+      const expReq = Number(job.ExperienceRequired || 0);
+      const expScore = (profile.experience_years && expReq) ? (profile.experience_years >= expReq ? 1 : 0) : 0;
+      const score = Math.min(1, 0.6*skillScore + 0.2*locationScore + 0.2*expScore);
+      return {...job, match_score: Math.round(score*100)/100, matched_skills: overlap};
+    }).sort((a,b) => b.match_score - a.match_score);
+  }
+
+  function showProfile(profile){ profilePre.textContent = JSON.stringify(profile, null, 2); }
+  function renderMatches(matches){
+    matchesList.innerHTML = "";
+    if(!matches || matches.length === 0){
+      matchesList.innerHTML = "<div class='muted'>No matches found</div>";
+      matchesCount.textContent = "Matches (0)";
+      return;
+    }
+    matchesCount.textContent = `Matches (${matches.filter(m=>m.match_score>0).length} of ${matches.length})`;
+    for(const m of matches){
+      const card = document.createElement("div"); card.className = "job-card";
+      const left = document.createElement("div"); left.className = "job-left";
+      left.innerHTML = `
+        <div class="title">${escapeHtml(m.job_title)}</div>
+        <div class="company">${escapeHtml(m.company)} • ${escapeHtml(m.location_city)}, ${escapeHtml(m.location_state)}</div>
+        <div class="meta muted">Skills: ${(m.required_skills||[]).slice(0,6).join(", ")}</div>
+        <div class="matched-skills">Matched: ${(m.matched_skills||[]).join(", ") || "—"}</div>
+        <div style="margin-top:8px"><a class="link" href="${m.ApplicationLink}" target="_blank">View / Apply</a> • <a class="link" href="https://www.udemy.com/courses/search/?q=${encodeURIComponent((m.matched_skills.length?m.matched_skills.join(' '):m.required_skills.join(' ')))}" target="_blank">Courses (Udemy)</a></div>
+      `;
+      const right = document.createElement("div"); right.className = "job-right";
+      right.innerHTML = `<div class="badge">${Math.round(m.match_score*100)}%</div><div class="muted" style="margin-top:8px">Exp req: ${m.ExperienceRequired ?? "N/A"}</div>`;
+      card.appendChild(left); card.appendChild(right);
+      matchesList.appendChild(card);
+    }
+  }
+
+  function escapeHtml(s){
+    if(!s) return "";
+    return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[ch]));
+  }
+
+  /* main analyze flow (unchanged logic but navigates between 3 slides) */
+  analyzeBtn.addEventListener("click", async () => {
+    const file = fileInput.files[0];
+    if(!file){ alert("Please choose a resume file (.txt or a PDF with selectable text)."); return; }
+
+    enableUI(false);
+    setStatus("Reading file...");
+    setProgress(progBar2, 6);
+    try {
+      if(file.size > 6 * 1024 * 1024) { throw new Error("File is too large (over 6 MB)."); }
+      const READ_TIMEOUT = 25000;
+      let text = null;
+      try { text = await promiseTimeout(readFileAsText(file), READ_TIMEOUT, "Timed out while extracting text."); }
+      catch(e){ throw new Error(e.message || "Failed to extract text"); }
+      setProgress(progBar2, 30); setStatus("Parsing profile...");
+      await sleep(250);
+
+      if(!text || text.trim().length < 20) throw new Error("No selectable text found. Scanned PDFs require OCR.");
+
+      const email = (text.match(EMAIL_RE)||[])[0] || null;
+      const phone = (text.match(PHONE_RE)||[])[0] || null;
+      const skills = extractSkills(text);
+      const years = extractYearsOfService(text);
+      const name = extractName(text);
+      let region = null;
+      const low = text.toLowerCase();
+      for(const j of JOBS) if(low.includes((j.location_city||"").toLowerCase())){ region = j.location_city; break; }
+
+      const qualification = extractQualification(text);
+      const militaryRole = extractMilitaryRole(text);
+      const profile = { name: name || null, email, phone, skills, qualification: qualification || null, experience_years: years || null, military_role: militaryRole || null, region };
+      showProfile(profile);
+      setProgress(progBar2, 55); setStatus("Computing matches...");
+      await sleep(260);
+
+      const matches = computeMatchScores(profile);
+      setProgress(progBar2, 80); setStatus("Rendering results...");
+      renderMatches(matches);
+      matchSummary.textContent = `${matches.filter(m=>m.match_score>0).length} available jobs matched of ${JOBS.length} total jobs`;
+
+      await sleep(300);
+      setProgress(progBar2, 100);
+      goToResults();
+      setStatus("Complete");
+    } catch(err){
+      console.error(err);
+      setStatus("Error: " + (err.message || "Unknown"));
+      alert("Error: " + (err.message || err));
+    } finally {
+      setTimeout(()=>{ enableUI(true); setProgress(progBar2, 0); }, 700);
+    }
+  });
+
+  /* helpers */
+  function sleep(ms){ return new Promise(res=>setTimeout(res, ms)); }
+  async function promiseTimeout(promise, ms, errMsg){
+    let timer;
+    return Promise.race([ promise, new Promise((_, rej)=> timer = setTimeout(()=> rej(new Error(errMsg || "Timeout")), ms)) ]).finally(()=> clearTimeout(timer));
+  }
+
+  /* reset UI */
+  function resetUI(){
+    setProgress(progBar2, 0);
+    setStatus("Ready");
+    fileInput.value = "";
+    profilePre.textContent = "No profile yet.";
+    matchesList.innerHTML = "<div class='muted'>No results yet — upload a resume to begin.</div>";
+    matchSummary.textContent = "Parsed profile & matches will appear here.";
+    matchesCount.textContent = "Matches";
+  }
+
+  /* init */
+  resetUI();
+  </script>
+</body>
+</html>
